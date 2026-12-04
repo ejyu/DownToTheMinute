@@ -4,9 +4,7 @@ A workday calculator project that actually looks nice compared to every other to
 
 Link to Website: [ejyu.tech/projects/downtotheminute](https://ejyu.tech/projects/downtotheminute/)
 
-# About
-
-## Why This Project Exists
+## Background: Why does this project exist?
 
 I got my first job in 2024. And, long story short, at this job, the protocol was to clock in and out every time I was working. But sometimes, my work periods weren't as simple as, "Clock in at 8:00 AM. Clock out at 12:00 PM for lunch. Then back clock in at 12:30 PM after lunch. And, finally, clock out at 4:30 PM, which was my EOD." My work schedule was freeform — and it needed to be. Sometimes I'd clock in for an hour but between periods of time from, like, 4:57 AM until 5:59 AM, for example. Then I'd clock in for my regular work hours at 8:01 AM or something. And then maybe the rest of my clock-ins and clock-outs for the day might be just like that: not right at the hour, not right at the half-hour, and sometimes all in the same day.
 
@@ -42,6 +40,10 @@ Down to the Minute is intentionally narrow. It does not try to be a full payroll
 - No cookies, no ads, no trackers, no bullshit.
 
 ## How to Use [Down to the Minute](https://ejyu.tech/projects/downtotheminute/)
+
+[Down to the Minute](https://ejyu.tech/projects/downtotheminute/) is automatically deployed to production every single time changes are pushed to `main`.
+
+You can use it by simply following these steps:
 
 1. Visit [Down to the Minute](https://ejyu.tech/projects/downtotheminute/) on any web browser.
 2. Set the **WORKDAY GOAL** using the hours and minutes fields. The default is 8 hours.
@@ -107,7 +109,7 @@ The script recalculates after a goal edit, period edit, period addition, period 
 
 ### Hosting
 
-The repository is a static deployment with no build step. Pushing to `main` triggers the GitHub Actions workflow in `.github/workflows/deploy.yml`, which uploads the public files to the `/projects/downtotheminute/` directory on EJYu.Tech with FTP.
+The repository is a static deployment with no build step (because it doesn't need one). Pushing to `main` triggers the GitHub Actions workflow in `.github/workflows/deploy.yml`, which uploads the public files to the `/projects/downtotheminute/` directory on EJYu.Tech with FTP.
 
 ## Validation and Testing Checklist
 
@@ -136,9 +138,7 @@ The project currently has no automated test suite. It should be checked through 
 
 Fresh-load, resize, invalid-input, and overtime behavior should produce no JavaScript errors and should keep the latest valid result visible where the interface promises to do so.
 
-# Miscellaneous
-
-## WIP: Branching Guidelines
+## Branching Guidelines (WIP)
 *Based on ISO 8601, but without seperators.*
 
 - `YYYYMMDDHHmm-BranchNameInPascalCase` where it is always:
