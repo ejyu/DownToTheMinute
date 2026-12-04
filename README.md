@@ -91,6 +91,8 @@ The markup also provides labels and ARIA metadata for assistive technology:
 
 The layout uses a 760-pixel page shell and flexible rows. It switches from a wide row of time fields to compact stacked fields on mobile. At 560 pixels and below, the period card becomes a two-column grid with the remove button beside the row. At 380 pixels and below, the clock-in and clock-out fields stack vertically. Separate rules handle very narrow screens and the `prefers-reduced-motion` setting.
 
+One of the design choices I am especially proud of is the way the page uses oversized space. In both a large browser window and a large device viewport, the `<section class="calculator">` stays centered vertically in the page with the same visual care as the rest of the interface. The introduction is anchored right above it, and `p.calculation-note` is anchored directly below it, which keeps the title and supporting note visually connected to the actual calculator without pulling the calculator away from the middle of the page. The surrounding areas absorb extra height from the remaining rows, so the main calculator stays as perfectly centered as possible instead of drifting toward the top or bottom.
+
 The JavaScript also adds a `compact-layout` class when document height is greater than the viewport height. This lets the page use natural document flow instead of trying to squeeze the calculator into a viewport that is too short.
 
 ### JavaScript
