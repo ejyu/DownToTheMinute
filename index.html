@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Down to the Minute — Workday calculator</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <!-- Site identity and a short descriptor sit above the calculator. -->
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Down to the Minute home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8.75" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M12 7v5l3.25 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>Down to the Minute</span>
+        </a>
+        <span class="local-label"><span class="status-dot"></span> Your daily work tracker</span>
+      </header>
+
+      <div class="page-content">
+        <!-- Explain the page's purpose before the interactive calculator. -->
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow"><span class="eyebrow-accent">WORKDAY CALCULATOR</span></p>
+          <h1 id="page-title">Make every minute <span>count.</span></h1>
+          <p class="intro-copy">Add your work periods to see how much time remains before you reach your workday goal.</p>
+        </section>
+
+        <!-- All calculator inputs, results, and validation messages are grouped here. -->
+        <section class="calculator" aria-label="Workday calculator">
+          <!-- The workday goal is split into hours and minutes so partial-hour targets work. -->
+          <div class="goal-card">
+            <div class="goal-copy">
+              <span class="section-kicker">WORKDAY GOAL</span>
+              <label for="goal-hours">Set your workday goal</label>
+            </div>
+            <!-- These labels remain available to screen readers while hidden visually. -->
+            <div class="goal-inputs">
+              <label class="sr-only" for="goal-hours">Workday goal hours</label>
+              <input id="goal-hours" type="number" min="0" max="24" value="8" inputmode="numeric">
+              <span>hr</span>
+              <label class="sr-only" for="goal-minutes">Workday goal minutes</label>
+              <input id="goal-minutes" type="number" min="0" max="59" value="0" inputmode="numeric">
+              <span>min</span>
+            </div>
+          </div>
+
+          <!-- The add-period button creates another editable clock-in / clock-out row. -->
+          <div class="periods-heading">
+            <div>
+              <h2>Work periods</h2>
+              <p>Enter a clock-in and clock-out time for each work period. Add another period after a break.</p>
+            </div>
+            <button class="add-button" id="add-period" type="button"><span aria-hidden="true">+</span> Add period</button>
+          </div>
+
+          <div class="period-list" id="period-list" aria-live="polite"></div>
+          <!-- Validation errors appear here while leaving the inputs available for correction. -->
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+
+          <!-- This summary displays the latest valid calculation for the goal and work periods. -->
+          <section class="result-card" aria-live="polite" aria-label="Work time summary">
+            <div class="result-top">
+              <div class="result-main">
+                <span class="section-kicker">TIME LEFT IN WORKDAY</span>
+                <p class="remaining-time" id="remaining-time">8h 00m</p>
+                <p class="result-caption" id="result-caption">You’re all set to get started.</p>
+              </div>
+              <div class="result-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="2.5"/>
+                  <path d="M24 12v13l9 5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="progress-track" role="progressbar" aria-label="Workday goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+              <span id="progress-fill"></span>
+            </div>
+            <div class="summary-row">
+              <span><span class="summary-dot worked-dot"></span>Worked <strong id="worked-time">0h 00m</strong></span>
+              <span>Workday goal <strong id="goal-summary">8h 00m</strong></span>
+            </div>
+          </section>
+          <!-- Both times must be entered before a period contributes to the total. -->
+          <p class="tip"><span aria-hidden="true">✦</span> Only periods with both a clock-in and clock-out time count toward your total.</p>
+        </section>
+        <!-- This note stays directly below the calculator, separate from the page footer. -->
+        <p class="calculation-note">Times are calculated on this device. An end time earlier than its start is treated as the next day.</p>
+      </div>
+      <!-- Keep the linked creator credit at the bottom of the page. -->
+      <footer class="project-credit">A PROJECT BY <a href="https://ejyu.tech" target="_blank">E.J. YU</a></footer>
+    </main>
+  </body>
+</html>
