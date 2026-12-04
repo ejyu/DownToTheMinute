@@ -1,0 +1,44 @@
+# A human-readable name for this workflow, which is shown in GitHub Actions.
+name: Deploy Project to EJYu.Tech
+
+# "on" defines when this workflow runs. Here and currently, it runs after code is pushed.
+on:
+  push:
+    # Limit automatic deployments to pushes made to the main branch.
+    branches:
+      - main
+
+jobs:
+  deploy:
+    # Create a fresh virtual machine running Ubuntu for this job.
+    runs-on: ubuntu-latest
+
+    # Steps run one after another in the order listed below.
+    steps:
+      # Download the latest version of the repository into the runner.
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Transfer the repository files to the web host using FTP.
+      - name: Upload via FTP
+        # This third-party action provides the FTP upload implementation.
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          # GitHub Actions secrets keep sensitive values out of this file.
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+
+          # Connect using FTP on its standard control port.
+          protocol: ftp
+          port: 21
+
+          # Upload into this folder, where the public website files are served.
+          server-dir: domains/ejyu.tech/public_html/projects/downtotheminute/
+
+          # Keep the action's standard exclusions and don't publish the repository README.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            README.md
