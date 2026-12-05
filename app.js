@@ -1,16 +1,84 @@
 // Cache the static calculator elements; query dynamic period controls from their rows.
 const periodList = document.querySelector("#period-list");
 const pageShell = document.querySelector(".page-shell");
+const pageHeader = document.querySelector(".topbar");
+const pageIntro = document.querySelector(".intro");
+const calculator = document.querySelector(".calculator");
+const calculationNote = document.querySelector(".calculation-note");
+const projectCredit = document.querySelector(".project-credit");
 const goalHoursInput = document.querySelector("#goal-hours");
 const goalMinutesInput = document.querySelector("#goal-minutes");
 const errorMessage = document.querySelector("#form-error");
+const themeToggle = document.querySelector("#theme-toggle");
+const currentModeLabel = document.querySelector("#current-mode-label");
+const statusDot = document.querySelector(".status-dot");
+const themeColor = document.querySelector('meta[name="theme-color"]');
 let nextPeriodId = 1;
+let layoutSyncFrame = 0;
+
+function getPreferredTheme() {
+  let savedTheme = null;
+  try {
+    savedTheme = localStorage.getItem("down-to-the-minute-theme");
+  } catch {
+    savedTheme = null;
+  }
+  // A saved choice is manual; otherwise, the active theme follows the device.
+  if (savedTheme === "light" || savedTheme === "dark") {
+    return { theme: savedTheme, source: "manual" };
+  }
+  const theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return { theme, source: "system" };
+}
+
+function applyTheme(theme, source) {
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.dataset.themeSource = source;
+  const isDark = theme === "dark";
+  currentModeLabel.textContent = isDark ? "Dark Mode" : "Light Mode";
+  const sourceLabel = source === "system" ? "Using system theme" : "Theme selected manually";
+  statusDot.setAttribute("aria-label", sourceLabel);
+  statusDot.title = sourceLabel;
+  themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+  themeToggle.setAttribute("title", `Switch to ${isDark ? "light" : "dark"} mode`);
+  themeColor.setAttribute("content", isDark ? "#111722" : "#f5f7fb");
+}
+
+const preferredTheme = getPreferredTheme();
+applyTheme(preferredTheme.theme, preferredTheme.source);
+
+themeToggle.addEventListener("click", () => {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(nextTheme, "manual");
+  try {
+    localStorage.setItem("down-to-the-minute-theme", nextTheme);
+  } catch {
+    // Theme switching still works for the current page if storage is unavailable.
+  }
+  syncPageLayout();
+});
 
 // Use natural content flow when the centered layout would make the page scroll.
 function syncPageLayout() {
-  pageShell.classList.remove("compact-layout");
-  const needsCompactLayout = document.documentElement.scrollHeight > window.innerHeight;
-  pageShell.classList.toggle("compact-layout", needsCompactLayout);
+  if (layoutSyncFrame) return; // The pending check will read the latest viewport and content.
+  layoutSyncFrame = window.requestAnimationFrame(() => {
+    layoutSyncFrame = 0;
+    const shellStyle = window.getComputedStyle(pageShell);
+    // Equal flexible outer rows both need to accommodate the taller row's content.
+    const outerRowHeight = Math.max(
+      pageIntro.getBoundingClientRect().height,
+      calculationNote.getBoundingClientRect().height
+    );
+    const centeredHeight =
+      parseFloat(shellStyle.paddingTop) +
+      pageHeader.getBoundingClientRect().height +
+      outerRowHeight +
+      calculator.getBoundingClientRect().height +
+      outerRowHeight +
+      projectCredit.getBoundingClientRect().height +
+      parseFloat(shellStyle.paddingBottom);
+    pageShell.classList.toggle("compact-layout", centeredHeight > window.innerHeight);
+  });
 }
 
 // Convert a whole-minute duration into a readable hours-and-minutes label.
@@ -76,6 +144,7 @@ function parseTime(value) {
 
 // Validate the configured workday goal and return it as a whole number of minutes.
 function getGoal() {
+  // Empty fields count as zero; the range check still rejects a zero-minute goal.
   const hours = Number(goalHoursInput.value);
   const minutes = Number(goalMinutesInput.value);
   if (!Number.isInteger(hours) || hours < 0 || hours > 24 ||
@@ -97,6 +166,7 @@ function update() {
     for (const row of periodList.children) {
       const startValue = row.querySelector(".start-input").value;
       const endValue = row.querySelector(".end-input").value;
+      // Ignore rows where neither time has been entered.
       if (!startValue && !endValue) continue;
       if (!startValue) throw new Error("Add a clock-in time for each period with a clock-out time.");
       // Do not include an interval in worked time until its clock-out is entered.
@@ -107,7 +177,7 @@ function update() {
 
       const start = parseTime(startValue);
       let end = parseTime(endValue);
-      // An earlier clock-out indicates that this period ended on the following day.
+      // Equal times count as zero duration; only an earlier clock-out crosses midnight.
       if (end < start) end += 24 * 60;
       worked += end - start;
     }

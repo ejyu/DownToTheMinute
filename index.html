@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f7fb">
-    <title>Down to the Minute — Workday calculator</title>
+    <title>Down to the Minute — A Project by E.J. Yu</title>
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
   </head>
   <body>
     <main class="page-shell">
-      <!-- Site identity and a short descriptor sit above the calculator. -->
+      <!-- Site identity and the current color mode sit above the calculator. -->
       <header class="topbar">
         <a class="brand" href="#" aria-label="Down to the Minute home">
           <span class="brand-mark" aria-hidden="true">
@@ -21,7 +21,19 @@
           </span>
           <span>Down to the Minute</span>
         </a>
-        <span class="local-label"><span class="status-dot"></span> Your daily work tracker</span>
+        <div class="topbar-actions">
+          <!-- Light is the static fallback; app.js applies the theme and identifies its source. -->
+          <span class="local-label"><span id="current-mode-label">Light Mode</span><span class="status-dot" role="img" aria-label="Light theme fallback"></span></span>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+            <svg class="theme-icon theme-icon-light" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20.2 15.1A8.8 8.8 0 0 1 8.9 3.8a8.8 8.8 0 1 0 11.3 11.3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
       </header>
 
       <div class="page-content">
@@ -60,6 +72,7 @@
             <button class="add-button" id="add-period" type="button"><span aria-hidden="true">+</span> Add period</button>
           </div>
 
+          <!-- Announce work-period rows when the visitor adds or removes one. -->
           <div class="period-list" id="period-list" aria-live="polite"></div>
           <!-- Validation errors appear here while leaving the inputs available for correction. -->
           <p class="form-error" id="form-error" role="alert" hidden></p>
@@ -94,7 +107,11 @@
         <p class="calculation-note">Times are calculated on this device. An end time earlier than its start is treated as the next day.</p>
       </div>
       <!-- Keep the linked creator credit at the bottom of the page. -->
-      <footer class="project-credit">A PROJECT BY <a href="https://ejyu.tech" target="_blank">E.J. YU</a></footer>
+      <footer class="project-credit">
+        <span class="project-name">DOWN TO THE MINUTE</span>
+        <span class="credit-separator" aria-hidden="true"></span>
+        <span>A PROJECT BY <a href="https://ejyu.tech" target="_blank" rel="noopener">E.J. YU</a></span>
+      </footer>
     </main>
   </body>
 </html>
