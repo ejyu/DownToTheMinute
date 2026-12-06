@@ -73,15 +73,23 @@
   --error: #ff9b9b;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
+:root[data-theme-ready], :root[data-theme-ready] * {
+  transition: background-color .3s ease, border-color .3s ease, box-shadow .3s ease, color .3s ease;
+}
 
 /* Use a broad, viewport-scaled glow so it stays ambient on ultrawide screens. */
 body {
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(ellipse max(34rem, 40vw) 52rem at 50% 0%, var(--page-glow), transparent),
-    var(--page-bg);
+  background-color: var(--page-bg);
+  background-image: radial-gradient(ellipse max(34rem, 40vw) 52rem at 50% 0%, var(--page-glow), transparent);
+}
+:root[data-theme-ready] body {
+  transition: background-color .3s ease, background-image .3s ease;
 }
 
 button, input { font: inherit; }
@@ -129,10 +137,18 @@ button, input { font: inherit; }
 }
 .theme-toggle:hover { border-color: var(--blue); color: var(--blue); }
 .theme-toggle:focus-visible { outline: 3px solid rgba(74, 112, 232, .25); outline-offset: 2px; }
-.theme-icon { width: 17px; height: 17px; }
-.theme-icon-dark { display: none; }
-:root[data-theme="dark"] .theme-icon-light { display: none; }
-:root[data-theme="dark"] .theme-icon-dark { display: block; }
+.theme-icon {
+  grid-area: 1 / 1;
+  width: 17px;
+  height: 17px;
+}
+:root[data-theme-ready] .theme-icon {
+  transition: opacity .25s ease, transform .25s ease;
+}
+.theme-icon-light { opacity: 1; }
+.theme-icon-dark { opacity: 0; transform: scale(.7); }
+:root[data-theme="dark"] .theme-icon-light { opacity: 0; transform: scale(.7); }
+:root[data-theme="dark"] .theme-icon-dark { opacity: 1; transform: scale(1); }
 .brand {
   gap: 10px;
   color: var(--text);
@@ -473,5 +489,5 @@ h1 span { color: var(--blue); }
 
 /* Honor the visitor's system preference by minimizing nonessential animation. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  *, *::before, *::after, :root { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }

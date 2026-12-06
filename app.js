@@ -46,6 +46,9 @@ function applyTheme(theme, source) {
 
 const preferredTheme = getPreferredTheme();
 applyTheme(preferredTheme.theme, preferredTheme.source);
+window.requestAnimationFrame(() => {
+  document.documentElement.dataset.themeReady = "true";
+});
 
 themeToggle.addEventListener("click", () => {
   const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
