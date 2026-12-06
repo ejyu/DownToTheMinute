@@ -197,8 +197,6 @@ The project currently has no automated test suite. It should be checked through 
 
 Fresh-load, resize, invalid-input, and overtime behavior should produce no JavaScript errors and should keep the latest valid result visible where the interface promises to do so.
 
----
-
 ## Behavior Notes for Future Review
 
 These notes describe current edge-case behavior that may be useful to revisit later. I just don't have the time to look into these things right now, and I think the project already functions great enough as-is.
