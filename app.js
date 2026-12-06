@@ -1,8 +1,10 @@
 // Cache the static calculator elements; query dynamic period controls from their rows.
 const periodList = document.querySelector("#period-list");
 const pageShell = document.querySelector(".page-shell");
+const pageContent = document.querySelector(".page-content");
 const pageHeader = document.querySelector(".topbar");
 const pageIntro = document.querySelector(".intro");
+const introCopy = document.querySelector(".intro-copy");
 const calculator = document.querySelector(".calculator");
 const calculationNote = document.querySelector(".calculation-note");
 const projectCredit = document.querySelector(".project-credit");
@@ -13,8 +15,10 @@ const themeToggle = document.querySelector("#theme-toggle");
 const currentModeLabel = document.querySelector("#current-mode-label");
 const statusDot = document.querySelector(".status-dot");
 const themeColor = document.querySelector('meta[name="theme-color"]');
+const hideDistractionsButton = document.querySelector("#hide-distractions");
 let nextPeriodId = 1;
 let layoutSyncFrame = 0;
+let introTransitionFinished = null;
 
 function getPreferredTheme() {
   let savedTheme = null;
@@ -50,7 +54,7 @@ window.requestAnimationFrame(() => {
   document.documentElement.dataset.themeReady = "true";
 });
 
-themeToggle.addEventListener("click", () => {
+function toggleTheme() {
   const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   applyTheme(nextTheme, "manual");
   try {
@@ -59,28 +63,70 @@ themeToggle.addEventListener("click", () => {
     // Theme switching still works for the current page if storage is unavailable.
   }
   syncPageLayout();
+}
+
+themeToggle.addEventListener("click", () => {
+  if (introTransitionFinished) {
+    introTransitionFinished.then(toggleTheme, toggleTheme);
+    return;
+  }
+  toggleTheme();
 });
+
+hideDistractionsButton.addEventListener("click", () => {
+  const minimizeIntro = () => {
+    pageIntro.setAttribute("aria-hidden", "true");
+    hideDistractionsButton.remove();
+    pageContent.classList.add("distractions-hidden");
+    calculator.before(introCopy);
+    introCopy.classList.add("calculation-note");
+    introCopy.tabIndex = -1;
+    introCopy.focus({ preventScroll: true });
+    pageIntro.remove();
+    pageShell.classList.toggle("compact-layout", shouldUseCompactLayout());
+  };
+  if (document.startViewTransition &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const transitionFinished = document.startViewTransition(minimizeIntro).finished;
+    introTransitionFinished = transitionFinished;
+    transitionFinished.then(
+      () => {
+        if (introTransitionFinished === transitionFinished) introTransitionFinished = null;
+      },
+      (error) => {
+        if (introTransitionFinished === transitionFinished) introTransitionFinished = null;
+        console.error("The intro minimize transition failed.", error);
+      }
+    );
+  } else {
+    minimizeIntro();
+  }
+});
+
+function shouldUseCompactLayout() {
+  const shellStyle = window.getComputedStyle(pageShell);
+  const outerRowHeight = Math.max(
+    pageIntro.getBoundingClientRect().height,
+    introCopy.getBoundingClientRect().height,
+    calculationNote.getBoundingClientRect().height
+  );
+  const centeredHeight =
+    parseFloat(shellStyle.paddingTop) +
+    pageHeader.getBoundingClientRect().height +
+    outerRowHeight +
+    calculator.getBoundingClientRect().height +
+    outerRowHeight +
+    projectCredit.getBoundingClientRect().height +
+    parseFloat(shellStyle.paddingBottom);
+  return centeredHeight > window.innerHeight;
+}
 
 // Use natural content flow when the centered layout would make the page scroll.
 function syncPageLayout() {
   if (layoutSyncFrame) return; // The pending check will read the latest viewport and content.
   layoutSyncFrame = window.requestAnimationFrame(() => {
     layoutSyncFrame = 0;
-    const shellStyle = window.getComputedStyle(pageShell);
-    // Equal flexible outer rows both need to accommodate the taller row's content.
-    const outerRowHeight = Math.max(
-      pageIntro.getBoundingClientRect().height,
-      calculationNote.getBoundingClientRect().height
-    );
-    const centeredHeight =
-      parseFloat(shellStyle.paddingTop) +
-      pageHeader.getBoundingClientRect().height +
-      outerRowHeight +
-      calculator.getBoundingClientRect().height +
-      outerRowHeight +
-      projectCredit.getBoundingClientRect().height +
-      parseFloat(shellStyle.paddingBottom);
-    pageShell.classList.toggle("compact-layout", centeredHeight > window.innerHeight);
+    pageShell.classList.toggle("compact-layout", shouldUseCompactLayout());
   });
 }
 
